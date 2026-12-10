@@ -14,7 +14,7 @@ class CustomListTile extends StatelessWidget {
     required this.title,
     required this.subTitle,
     this.trailing,
-    this.padding = const EdgeInsets.all(15),
+    this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     this.onTap,
   });
 
@@ -23,19 +23,19 @@ class CustomListTile extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(appleRadius),
       ),
-      color: Theme.of(context).colorScheme.secondaryContainerIfDark,
+      color: Theme.of(context).colorScheme.surfaceContainerLow,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(appleRadius),
         child: Padding(
           padding: padding,
           child: Row(
             children: [
               if (icon != null) ...[
                 icon!,
-                const SizedBox(width: 15),
+                const SizedBox(width: 14),
               ],
               Expanded(
                 child: Column(
@@ -45,7 +45,7 @@ class CustomListTile extends StatelessWidget {
                     FittedBox(
                       child: title,
                     ),
-                    const SizedBox(height: 5),
+                    const SizedBox(height: 4),
                     subTitle,
                   ],
                 ),

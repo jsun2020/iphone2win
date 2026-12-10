@@ -4,7 +4,6 @@ import 'package:bitsdojo_window/bitsdojo_window.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/init.dart';
-import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/pages/home_page_controller.dart';
 import 'package:localsend_app/pages/tabs/receive_tab.dart';
@@ -18,14 +17,15 @@ import 'package:localsend_app/widget/responsive_builder.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 
 enum HomeTab {
-  receive(Icons.wifi),
-  send(Icons.send),
-  usb(Icons.usb),
-  settings(Icons.settings);
+  receive(Icons.arrow_circle_down_outlined, Icons.arrow_circle_down_rounded),
+  send(Icons.arrow_circle_up_outlined, Icons.arrow_circle_up_rounded),
+  usb(Icons.usb_outlined, Icons.usb_rounded),
+  settings(Icons.settings_outlined, Icons.settings_rounded);
 
-  const HomeTab(this.icon);
+  const HomeTab(this.icon, this.selectedIcon);
 
   final IconData icon;
+  final IconData selectedIcon;
 
   String get label {
     switch (this) {
@@ -116,20 +116,20 @@ class _HomePageState extends State<HomePage> with Refena {
                         selectedIndex: vm.currentTab.index,
                         onDestinationSelected: (index) => vm.changeTab(HomeTab.values[index]),
                         extended: sizingInformation.isDesktop,
-                        backgroundColor: Theme.of(context).cardColorWithElevation,
+                        backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
                         leading: sizingInformation.isDesktop
                             ? Column(
                                 children: [
                                   checkPlatform([TargetPlatform.macOS])
                                       ? // considered adding some extra space so it looks more natural
                                         SizedBox(height: 40)
-                                      : SizedBox(height: 20),
+                                      : SizedBox(height: 24),
                                   const Text(
                                     'iphone2win',
-                                    style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+                                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -0.3),
                                     textAlign: TextAlign.center,
                                   ),
-                                  SizedBox(height: 20),
+                                  SizedBox(height: 24),
                                 ],
                               )
                             : checkPlatform([TargetPlatform.macOS])
@@ -140,7 +140,9 @@ class _HomePageState extends State<HomePage> with Refena {
                         destinations: HomeTab.values.map((tab) {
                           return NavigationRailDestination(
                             icon: Icon(tab.icon),
+                            selectedIcon: Icon(tab.selectedIcon),
                             label: Text(tab.label),
+                            padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 8),
                           );
                         }).toList(),
                       ),
@@ -154,6 +156,7 @@ class _HomePageState extends State<HomePage> with Refena {
                       ),
                     ],
                   ),
+                if (!sizingInformation.isMobile) const VerticalDivider(width: 0.5, thickness: 0.5),
                 Expanded(
                   child: Stack(
                     children: [
@@ -188,12 +191,23 @@ class _HomePageState extends State<HomePage> with Refena {
               ],
             ),
             bottomNavigationBar: sizingInformation.isMobile
-                ? NavigationBar(
-                    selectedIndex: vm.currentTab.index,
-                    onDestinationSelected: (index) => vm.changeTab(HomeTab.values[index]),
-                    destinations: HomeTab.values.map((tab) {
-                      return NavigationDestination(icon: Icon(tab.icon), label: tab.label);
-                    }).toList(),
+                ? DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border(
+                        top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant, width: 0.5),
+                      ),
+                    ),
+                    child: NavigationBar(
+                      selectedIndex: vm.currentTab.index,
+                      onDestinationSelected: (index) => vm.changeTab(HomeTab.values[index]),
+                      destinations: HomeTab.values.map((tab) {
+                        return NavigationDestination(
+                          icon: Icon(tab.icon),
+                          selectedIcon: Icon(tab.selectedIcon),
+                          label: tab.label,
+                        );
+                      }).toList(),
+                    ),
                   )
                 : null,
           );

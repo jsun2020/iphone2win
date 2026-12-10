@@ -13,6 +13,7 @@ import 'package:localsend_app/util/usb/ios_usb_file_service.dart';
 import 'package:localsend_app/util/usb/ios_usb_tools.dart';
 import 'package:localsend_app/util/usb/usb_cable_exporter.dart';
 import 'package:localsend_app/util/usb/usb_cable_paths.dart';
+import 'package:localsend_app/widget/responsive_list_view.dart';
 import 'package:path/path.dart' as p;
 import 'package:refena_flutter/refena_flutter.dart';
 
@@ -336,17 +337,20 @@ class _UsbTabState extends State<UsbTab> with Refena {
   Widget build(BuildContext context) {
     final selectedFiles = context.watch(selectedSendingFilesProvider);
 
-    return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return ResponsiveListView(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       children: [
-        Text(
+        const Text(
           'USB Cable Mode',
-          style: Theme.of(context).textTheme.headlineSmall,
+          style: TextStyle(fontSize: 30, fontWeight: FontWeight.w700, letterSpacing: -0.4),
         ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'Connect your iPhone with a USB cable, open Apple Devices on Windows, choose Files, then select iphone2win. '
           'Copy incoming files into USB-Inbox and pick up exported files from USB-Outbox.',
+          style: TextStyle(fontSize: 15, height: 1.35, color: colorScheme.onSurfaceVariant),
         ),
         if (Platform.isWindows) ...[
           const SizedBox(height: 20),
@@ -360,52 +364,66 @@ class _UsbTabState extends State<UsbTab> with Refena {
             onPush: _pushSelectedFilesToIphone,
           ),
         ],
-        const SizedBox(height: 16),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            OutlinedButton.icon(
-              onPressed: _busy ? null : _refreshUsbFolders,
-              icon: const Icon(Icons.refresh),
-              label: const Text('Refresh'),
-            ),
-            if (checkPlatformIsDesktop())
-              OutlinedButton.icon(
-                onPressed: _busy ? null : _openUsbFolder,
-                icon: const Icon(Icons.folder_open),
-                label: const Text('Open USB folder'),
+        const SizedBox(height: 20),
+        _UsbCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: _busy ? null : _refreshUsbFolders,
+                    icon: const Icon(Icons.refresh_rounded),
+                    label: const Text('Refresh'),
+                  ),
+                  if (checkPlatformIsDesktop())
+                    OutlinedButton.icon(
+                      onPressed: _busy ? null : _openUsbFolder,
+                      icon: const Icon(Icons.folder_open_rounded),
+                      label: const Text('Open USB folder'),
+                    ),
+                  ElevatedButton.icon(
+                    onPressed: _busy ? null : _exportSelectedFiles,
+                    icon: const Icon(Icons.file_upload_outlined),
+                    label: const Text('Export selected files'),
+                  ),
+                  ElevatedButton.icon(
+                    onPressed: _busy ? null : _exportClipboardText,
+                    icon: const Icon(Icons.content_paste_rounded),
+                    label: const Text('Export clipboard text'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: _busy ? null : _clearOutbox,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: colorScheme.error,
+                      backgroundColor: colorScheme.error.withValues(alpha: 0.10),
+                    ),
+                    icon: const Icon(Icons.delete_outline_rounded),
+                    label: const Text('Clear USB-Outbox'),
+                  ),
+                ],
               ),
-            ElevatedButton.icon(
-              onPressed: _busy ? null : _exportSelectedFiles,
-              icon: const Icon(Icons.file_upload),
-              label: const Text('Export selected files'),
-            ),
-            ElevatedButton.icon(
-              onPressed: _busy ? null : _exportClipboardText,
-              icon: const Icon(Icons.content_paste),
-              label: const Text('Export clipboard text'),
-            ),
-            OutlinedButton.icon(
-              onPressed: _busy ? null : _clearOutbox,
-              icon: const Icon(Icons.delete_outline),
-              label: const Text('Clear USB-Outbox'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Text('Selected files from Send tab: ${selectedFiles.length}'),
-        if (_loading) ...[
-          const SizedBox(height: 16),
-          const LinearProgressIndicator(),
-        ],
-        if (_error != null) ...[
-          const SizedBox(height: 16),
-          Text(
-            _error!,
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
+              const SizedBox(height: 12),
+              Text(
+                'Selected files from Send tab: ${selectedFiles.length}',
+                style: TextStyle(fontSize: 14, color: colorScheme.onSurfaceVariant),
+              ),
+              if (_loading) ...[
+                const SizedBox(height: 12),
+                const LinearProgressIndicator(),
+              ],
+              if (_error != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  _error!,
+                  style: TextStyle(color: colorScheme.error),
+                ),
+              ],
+            ],
           ),
-        ],
+        ),
         const SizedBox(height: 20),
         _UsbFolderSection(
           title: 'USB-Inbox',
@@ -421,6 +439,24 @@ class _UsbTabState extends State<UsbTab> with Refena {
           emptyText: 'No files in USB-Outbox.',
         ),
       ],
+    );
+  }
+}
+
+/// A rounded, grouped container in the iOS "inset grouped" style.
+class _UsbCard extends StatelessWidget {
+  final Widget child;
+
+  const _UsbCard({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: SizedBox(width: double.infinity, child: child),
+      ),
     );
   }
 }
@@ -446,66 +482,66 @@ class _AutomaticUsbSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: Theme.of(context).dividerColor),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Automatic USB',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Uses local USB tools to access only the iphone2win app Documents folder. No network connection is used.',
-            ),
+    final colorScheme = Theme.of(context).colorScheme;
+    return _UsbCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.usb_rounded, color: colorScheme.primary),
+              const SizedBox(width: 8),
+              const Text(
+                'Automatic USB',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Uses local USB tools to access only the iphone2win app Documents folder. No network connection is used.',
+            style: TextStyle(fontSize: 14, height: 1.35, color: colorScheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: busy ? null : onDetect,
+                icon: const Icon(Icons.usb_rounded),
+                label: const Text('Detect iPhone'),
+              ),
+              OutlinedButton.icon(
+                onPressed: busy ? null : onCheckTrust,
+                icon: const Icon(Icons.verified_user_outlined),
+                label: const Text('Check trust'),
+              ),
+              ElevatedButton.icon(
+                onPressed: busy ? null : onPull,
+                icon: const Icon(Icons.download_rounded),
+                label: const Text('Pull from iPhone'),
+              ),
+              ElevatedButton.icon(
+                onPressed: busy ? null : onPush,
+                icon: const Icon(Icons.upload_rounded),
+                label: const Text('Push selected files to iPhone'),
+              ),
+            ],
+          ),
+          if (busy) ...[
             const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                OutlinedButton.icon(
-                  onPressed: busy ? null : onDetect,
-                  icon: const Icon(Icons.usb),
-                  label: const Text('Detect iPhone'),
-                ),
-                OutlinedButton.icon(
-                  onPressed: busy ? null : onCheckTrust,
-                  icon: const Icon(Icons.verified_user),
-                  label: const Text('Check trust'),
-                ),
-                ElevatedButton.icon(
-                  onPressed: busy ? null : onPull,
-                  icon: const Icon(Icons.download),
-                  label: const Text('Pull from iPhone'),
-                ),
-                ElevatedButton.icon(
-                  onPressed: busy ? null : onPush,
-                  icon: const Icon(Icons.upload),
-                  label: const Text('Push selected files to iPhone'),
-                ),
-              ],
-            ),
-            if (busy) ...[
-              const SizedBox(height: 12),
-              const LinearProgressIndicator(),
-            ],
-            if (status != null) ...[
-              const SizedBox(height: 12),
-              Text('Device status: ${status!.message}'),
-            ],
-            if (result != null && result!.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(result!),
-            ],
+            const LinearProgressIndicator(),
           ],
-        ),
+          if (status != null) ...[
+            const SizedBox(height: 12),
+            Text('Device status: ${status!.message}'),
+          ],
+          if (result != null && result!.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(result!),
+          ],
+        ],
       ),
     );
   }
@@ -526,37 +562,33 @@ class _UsbFolderSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: Theme.of(context).dividerColor),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.only(top: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: Theme.of(context).textTheme.titleMedium,
+    final colorScheme = Theme.of(context).colorScheme;
+    return _UsbCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          ),
+          if (folderPath != null) ...[
+            const SizedBox(height: 4),
+            SelectableText(
+              folderPath!,
+              style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
             ),
-            if (folderPath != null) ...[
-              const SizedBox(height: 4),
-              SelectableText(
-                folderPath!,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ],
-            const SizedBox(height: 8),
-            if (entries.isEmpty)
-              Text(emptyText)
-            else
-              ...entries.map((entry) {
-                return _UsbFolderEntryRow(entry: entry);
-              }),
           ],
-        ),
+          const SizedBox(height: 8),
+          if (entries.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(emptyText, style: TextStyle(color: colorScheme.onSurfaceVariant)),
+            )
+          else
+            ...entries.map((entry) {
+              return _UsbFolderEntryRow(entry: entry);
+            }),
+        ],
       ),
     );
   }
@@ -576,7 +608,10 @@ class _UsbFolderEntryRow extends StatelessWidget {
     return ListTile(
       dense: true,
       contentPadding: EdgeInsets.zero,
-      leading: Icon(entry.isDirectory ? Icons.folder : Icons.insert_drive_file),
+      leading: Icon(
+        entry.isDirectory ? Icons.folder_rounded : Icons.insert_drive_file_outlined,
+        color: Theme.of(context).colorScheme.primary,
+      ),
       title: Text(entry.name),
       subtitle: Text(
         subtitle,

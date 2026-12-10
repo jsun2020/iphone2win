@@ -61,7 +61,7 @@ class SendTab extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding),
                     child: Text(
                       t.sendTab.selection.title,
-                      style: Theme.of(context).textTheme.titleMedium,
+                      style: Theme.of(context).sectionTitleStyle,
                     ),
                   ),
                   ResponsiveWrapView(
@@ -95,12 +95,12 @@ class SendTab extends StatelessWidget {
                             children: [
                               Text(
                                 t.sendTab.selection.title,
-                                style: Theme.of(context).textTheme.titleMedium,
+                                style: Theme.of(context).sectionTitleStyle,
                               ),
                               const Spacer(),
                               CustomIconButton(
                                 onPressed: () => ref.redux(selectedSendingFilesProvider).dispatch(ClearSelectionAction()),
-                                child: Icon(Icons.close, color: Theme.of(context).colorScheme.secondary),
+                                child: Icon(Icons.close_rounded, color: Theme.of(context).colorScheme.secondary),
                               ),
                               const SizedBox(width: 5),
                             ],
@@ -145,7 +145,7 @@ class SendTab extends StatelessWidget {
                                   foregroundColor: Theme.of(context).colorScheme.onPrimary,
                                 ),
                                 onPressed: () async => await vm.onTapShareViaLink(context),
-                                icon: const Icon(Icons.qr_code),
+                                icon: const Icon(Icons.qr_code_rounded),
                                 label: Text(t.sendTab.sendModes.link),
                               ),
                               ElevatedButton.icon(
@@ -169,7 +169,7 @@ class SendTab extends StatelessWidget {
                                     options: _options,
                                   );
                                 },
-                                icon: const Icon(Icons.add),
+                                icon: const Icon(Icons.add_rounded),
                                 label: Text(t.general.add),
                               ),
                               const SizedBox(width: 15),
@@ -186,7 +186,7 @@ class SendTab extends StatelessWidget {
                     Flexible(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 10),
-                        child: Text(t.sendTab.nearbyDevices, style: Theme.of(context).textTheme.titleMedium),
+                        child: Text(t.sendTab.nearbyDevices, style: Theme.of(context).sectionTitleStyle),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -197,14 +197,14 @@ class SendTab extends StatelessWidget {
                       message: t.sendTab.manualSending,
                       child: CustomIconButton(
                         onPressed: () async => vm.onTapAddress(context),
-                        child: const Icon(Icons.ads_click),
+                        child: const Icon(Icons.ads_click_rounded),
                       ),
                     ),
                     Tooltip(
                       message: t.dialogs.favoriteDialog.title,
                       child: CustomIconButton(
                         onPressed: () async => await vm.onTapFavorite(context),
-                        child: const Icon(Icons.favorite),
+                        child: const Icon(Icons.favorite_rounded),
                       ),
                     ),
                     _SendModeButton(
@@ -362,7 +362,7 @@ class _ScanButton extends StatelessWidget {
               context.redux(nearbyDevicesProvider).dispatch(ClearFoundDevicesAction());
               await context.global.dispatchAsync(StartSmartScan(forceLegacy: true));
             },
-            child: Icon(Icons.sync, color: iconColor),
+            child: Icon(Icons.sync_rounded, color: iconColor),
           ),
         ),
       );
@@ -398,7 +398,7 @@ class _ScanButton extends StatelessWidget {
         reverse: true,
         child: Padding(
           padding: const EdgeInsets.all(8),
-          child: Icon(Icons.sync, color: iconColor),
+          child: Icon(Icons.sync_rounded, color: iconColor ?? Theme.of(context).colorScheme.primary),
         ),
       ),
     );
@@ -418,7 +418,7 @@ class _RotatingSyncIcon extends StatelessWidget {
       duration: const Duration(seconds: 2),
       spinning: scanningIps.contains(ip),
       reverse: true,
-      child: const Icon(Icons.sync),
+      child: const Icon(Icons.sync_rounded),
     );
   }
 }
@@ -518,7 +518,7 @@ class _SendModeButton extends StatelessWidget {
             children: [
               const Directionality(
                 textDirection: TextDirection.ltr,
-                child: Icon(Icons.help),
+                child: Icon(Icons.help_outline_rounded),
               ),
               const SizedBox(width: 10),
               Text(t.sendTab.sendModeHelp),
@@ -526,9 +526,9 @@ class _SendModeButton extends StatelessWidget {
           ),
         ),
       ],
-      child: const Padding(
-        padding: EdgeInsets.all(8),
-        child: Icon(Icons.settings),
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Icon(Icons.tune_rounded, color: Theme.of(context).colorScheme.primary),
       ),
     );
   }

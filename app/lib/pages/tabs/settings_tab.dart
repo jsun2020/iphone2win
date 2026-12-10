@@ -298,7 +298,7 @@ class SettingsTab extends StatelessWidget {
                                   child: TextButton(
                                     style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.onSurface),
                                     onPressed: () => vm.onTapStartServer(context),
-                                    child: const Icon(Icons.play_arrow),
+                                    child: const Icon(Icons.play_arrow_rounded),
                                   ),
                                 )
                               else
@@ -307,7 +307,7 @@ class SettingsTab extends StatelessWidget {
                                   child: TextButton(
                                     style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.onSurface),
                                     onPressed: () => vm.onTapRestartServer(context),
-                                    child: const Icon(Icons.refresh),
+                                    child: const Icon(Icons.refresh_rounded),
                                   ),
                                 ),
                               Tooltip(
@@ -315,7 +315,7 @@ class SettingsTab extends StatelessWidget {
                                 child: TextButton(
                                   style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.onSurface),
                                   onPressed: vm.serverState == null ? null : vm.onTapStopServer,
-                                  child: const Icon(Icons.stop),
+                                  child: const Icon(Icons.stop_rounded),
                                 ),
                               ),
                             ],
@@ -344,7 +344,7 @@ class SettingsTab extends StatelessWidget {
                                   // Persist the new alias using the settingsProvider
                                   await ref.notifier(settingsProvider).setAlias(newAlias);
                                 },
-                                icon: const Icon(Icons.casino),
+                                icon: const Icon(Icons.casino_outlined),
                               ),
                             ),
                             Tooltip(
@@ -538,7 +538,7 @@ class SettingsTab extends StatelessWidget {
                       onPressed: () async {
                         await context.push(() => const ChangelogPage());
                       },
-                      icon: const Icon(Icons.history),
+                      icon: const Icon(Icons.history_rounded),
                       label: Text(t.changelogPage.title),
                     ),
                   ),
@@ -559,9 +559,10 @@ class SettingsTab extends StatelessWidget {
                     child: SafeArea(
                       child: Container(
                         alignment: Alignment.center,
+                        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.8),
                         child: Padding(
                           padding: const EdgeInsets.only(left: 8),
-                          child: Text(t.settingsTab.title, style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
+                          child: Text(t.settingsTab.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600), textAlign: TextAlign.center),
                         ),
                       ),
                     ),
@@ -585,11 +586,11 @@ class _SettingsEntry extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 15),
+      padding: const EdgeInsets.only(bottom: 14),
       child: Row(
         children: [
           Expanded(
-            child: Text(label),
+            child: Text(label, style: const TextStyle(fontSize: 16)),
           ),
           const SizedBox(width: 10),
           SizedBox(
@@ -616,32 +617,14 @@ class _BooleanEntry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return _SettingsEntry(
       label: label,
-      child: Stack(
-        children: [
-          Container(
-            width: double.infinity,
-            height: 50,
-            decoration: BoxDecoration(
-              color: theme.inputDecorationTheme.fillColor,
-              borderRadius: theme.inputDecorationTheme.borderRadius,
-            ),
-          ),
-          Positioned.fill(
-            child: Center(
-              child: Switch(
-                value: value,
-                onChanged: onChanged,
-                activeTrackColor: theme.colorScheme.primary,
-                activeThumbColor: theme.colorScheme.onPrimary,
-                inactiveThumbColor: theme.colorScheme.outline,
-                inactiveTrackColor: theme.colorScheme.surface,
-              ),
-            ),
-          ),
-        ],
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: Switch(
+          value: value,
+          onChanged: onChanged,
+        ),
       ),
     );
   }
@@ -661,21 +644,32 @@ class _ButtonEntry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return _SettingsEntry(
       label: label,
-      child: TextButton(
-        style: TextButton.styleFrom(
-          backgroundColor: Theme.of(context).inputDecorationTheme.fillColor,
-          shape: RoundedRectangleBorder(borderRadius: Theme.of(context).inputDecorationTheme.borderRadius),
-          foregroundColor: Theme.of(context).colorScheme.onSurface,
-        ),
-        onPressed: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 5),
-          child: Text(
-            buttonLabel,
-            style: Theme.of(context).textTheme.titleMedium,
-            textAlign: TextAlign.center,
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: TextButton(
+          style: TextButton.styleFrom(
+            foregroundColor: colorScheme.onSurfaceVariant,
+            padding: const EdgeInsets.only(left: 12, right: 4, top: 6, bottom: 6),
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          onPressed: onTap,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  buttonLabel,
+                  style: const TextStyle(fontSize: 16),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 2),
+              Icon(Icons.chevron_right_rounded, size: 22, color: colorScheme.outline),
+            ],
           ),
         ),
       ),
@@ -691,30 +685,35 @@ class _SettingsSection extends StatelessWidget {
   const _SettingsSection({
     required this.title,
     required this.children,
-    this.padding = const EdgeInsets.only(bottom: 15),
+    this.padding = const EdgeInsets.only(bottom: 20),
   });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: padding,
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.only(left: 15, right: 15, top: 15),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 10),
-              ...children,
-            ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 16, bottom: 8),
+            child: Text(title, style: Theme.of(context).sectionTitleStyle),
           ),
-        ),
+          Card(
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.only(left: 16, right: 16, top: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: children,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
-
 extension on ThemeMode {
   String get humanName {
     switch (this) {

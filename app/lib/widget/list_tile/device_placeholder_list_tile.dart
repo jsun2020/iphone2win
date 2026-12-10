@@ -18,7 +18,7 @@ class DevicePlaceholderListTile extends StatelessWidget {
         durationMillis: 3000,
         running: animations,
         children: [
-          ...DeviceType.values.map((d) => Icon(d.icon, size: 46)),
+          ...DeviceType.values.map((d) => Icon(d.icon, size: 38, color: Theme.of(context).colorScheme.primary)),
         ],
       ),
       title: const Visibility(
@@ -27,19 +27,19 @@ class DevicePlaceholderListTile extends StatelessWidget {
         maintainAnimation: true,
         maintainState: true,
         // A workaround to have an implicit height
-        child: Text('A', style: TextStyle(fontSize: 20)),
+        child: Text('A', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
       ),
       subTitle: Wrap(
-        runSpacing: 10,
-        spacing: 10,
+        runSpacing: 6,
+        spacing: 6,
         children: [
           DeviceBadge(
-            backgroundColor: Theme.of(context).colorScheme.onSecondaryContainer.withValues(alpha: 0.5),
+            backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
             foregroundColor: Colors.transparent,
             label: '       ',
           ),
           DeviceBadge(
-            backgroundColor: Theme.of(context).colorScheme.onSecondaryContainer.withValues(alpha: 0.5),
+            backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
             foregroundColor: Colors.transparent,
             label: '              ',
           ),

@@ -1,5 +1,6 @@
 import 'package:bitsdojo_window/bitsdojo_window.dart';
 import 'package:flutter/material.dart';
+import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/pages/home_page.dart';
 import 'package:localsend_app/pages/home_page_controller.dart';
@@ -63,16 +64,21 @@ class ReceiveTab extends StatelessWidget {
                             },
                           ),
                         ),
+                        const SizedBox(height: 8),
                         FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text(vm.serverState?.alias ?? vm.aliasSettings, style: const TextStyle(fontSize: 48)),
+                          child: Text(
+                            vm.serverState?.alias ?? vm.aliasSettings,
+                            style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: -0.5),
+                          ),
                         ),
+                        const SizedBox(height: 6),
                         InitialFadeTransition(
                           duration: const Duration(milliseconds: 300),
                           delay: const Duration(milliseconds: 500),
                           child: Text(
                             vm.serverState == null ? t.general.offline : vm.localIps.map((ip) => '#${ip.visualId}').toSet().join(' '),
-                            style: const TextStyle(fontSize: 24),
+                            style: TextStyle(fontSize: 17, color: Theme.of(context).colorScheme.onSurfaceVariant),
                             textAlign: TextAlign.center,
                           ),
                         ),
@@ -84,7 +90,7 @@ class ReceiveTab extends StatelessWidget {
                     child: Center(
                       child: Column(
                         children: [
-                          Text(t.general.quickSave),
+                          Text(t.general.quickSave, style: Theme.of(context).sectionTitleStyle),
                           const SizedBox(height: 10),
                           SegmentedButton<_QuickSaveMode>(
                             multiSelectionEnabled: false,
@@ -183,7 +189,7 @@ class _CornerButtons extends StatelessWidget {
                   onPressed: () async {
                     await context.push(() => const ReceiveHistoryPage());
                   },
-                  child: const Icon(Icons.history),
+                  child: const Icon(Icons.history_rounded),
                 ),
               ),
             if (!showAdvanced)
@@ -200,12 +206,12 @@ class _CornerButtons extends StatelessWidget {
                           );
                         }
                       },
-                child: const Icon(Icons.qr_code),
+                child: const Icon(Icons.qr_code_rounded),
               ),
             CustomIconButton(
               key: const ValueKey('info-btn'),
               onPressed: toggleAdvanced,
-              child: const Icon(Icons.info),
+              child: const Icon(Icons.info_outline_rounded),
             ),
           ],
         ),
